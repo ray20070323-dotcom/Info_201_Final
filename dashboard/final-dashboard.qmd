@@ -1,0 +1,548 @@
+---
+title: "Betting on Connecticut: Online Sports Wagering and Search Interest"
+author: "Ray Lee, Kiefer Wu, Joshua Xi En Chong"
+date: today
+format:
+  dashboard:
+    theme: cosmo
+    embed-resources: true
+execute:
+  echo: true
+  message: false
+  warning: false
+---
+
+# Introduction
+
+## Row {height=30%}
+
+### Column {width=60%}
+
+::: {.card title="Project Overview"}
+In May 2018 the U.S. Supreme Court struck down the federal ban on sports betting in [*Murphy v. NCAA*](https://www.supremecourt.gov/opinions/17pdf/16-476_dbfi.pdf), which let each state decide whether to legalize it. Connecticut legalized online sports betting in 2021, and the full statewide launch happened on October 19, 2021, as described in the [Governor's announcement](https://portal.ct.gov/governor/news/press-releases/2021/10-2021/governor-lamont-announces-online-sports-wagering-icasino-opens-tuesday). Since then, betting apps have moved from casino floors onto every resident's phone, and sports broadcasts are full of sportsbook ads and "free bet" offers. Only a few months after launch, [calls to Connecticut's problem gambling helpline had quadrupled](https://www.wshu.org/connecticut-news/2022-01-27/calls-to-connecticut-problem-gambling-help-line-have-quadrupled-since-online-sports-betting-enacted), which shows that this growth has real human costs and not only economic ones.
+:::
+
+### Column {width=40%}
+
+::: {.card title="Betting on Connecticut"}
+![](images/banner.svg){fig-alt="Illustration of a football, a phone showing a bet slip, and a rising gold line, with the title Betting on Connecticut."}
+:::
+
+## Row {height=70%}
+
+### Column {width=50%}
+
+::: {.card title="Our Three Big-Picture Questions"}
+Our project is a case study of Connecticut, the state that publishes some of the most detailed monthly sportsbook data in the country. We ask three questions, all about Connecticut from October 2021 to September 2026:
+
+1. **How has the amount of money bet online in Connecticut grown since launch, and is betting higher during football season than in the off-season?**
+2. **Do months with more Google search interest in "gambling" or "sports betting" also have more money wagered?**
+3. **How much do sportsbooks spend on promotional credits (free bets) as a share of all wagers, and has that share risen or fallen since 2021?**
+
+To answer these questions we combine two public datasets. The first is the [Selected Online Sport Wagering Data](https://data.ct.gov/Business/Selected-Online-Sport-Wagering-Data/xf6g-659c) from the Connecticut Department of Consumer Protection, which records every licensed operator's wagers, revenue, promotions and tax payments each month. The second is [Google Trends](https://trends.google.com/trends/explore?date=all&geo=US-CT&q=Sports%20betting,gambling) search interest in Connecticut for "Sports betting" and "gambling". We joined the two datasets on month, which gives us 60 months of matched data.
+:::
+
+### Column {width=50%}
+
+::: {.card title="Why This Matters and What to Be Careful About"}
+These questions matter because sports betting is now a large and fast-growing industry that the state actively profits from through taxes. If betting keeps climbing year after year, and if operators rely on promotions to pull people in, then lawmakers and public health groups need to know how big the activity is and when it peaks, for example to time problem gambling outreach before football season. Comparing betting with search interest also tests whether cheap, public data like Google Trends could serve as an early warning signal for betting activity.
+
+There are important ethical limits to this data. The wagering data only shows *how much* money was bet, not *who* bet it, so we cannot tell whether losses fall mostly on young, low-income or already struggling residents. It also leaves out illegal and offshore sportsbooks, so it undercounts total betting. Google Trends is a relative index built from a sample of searches, so it cannot tell us how many people searched. We are careful not to treat a correlation as proof that searching causes betting, and we avoid drawing conclusions about any state other than Connecticut.
+:::
+
+# Data Context
+
+## Row {height=55%}
+
+### Column {width=50%}
+
+::: {.card title="Dataset 1: Connecticut Online Sports Wagering"}
+**Source:** [Selected Online Sport Wagering Data](https://data.ct.gov/Business/Selected-Online-Sport-Wagering-Data/xf6g-659c), Connecticut Open Data Portal (also listed on [data.gov](https://catalog.data.gov/dataset/selected-online-sport-wagering-data)).
+
+**Created by:** the Connecticut Department of Consumer Protection (DCP), Gaming Division.
+
+**Sample:** Each row is one licensed operator's results for one month. The three operators are MPI Master Wagering License CT (the Mashantucket Pequot Tribe's license, run with DraftKings), Mohegan Digital (the Mohegan Tribe's license, run with FanDuel) and CT Lottery Corp (the state lottery's sportsbook). The numbers are not a survey: every operator is legally required to report its wagers, payouts, promotional credits and revenue to the DCP each month, because the state taxes that revenue. The dataset has 180 rows (60 months for each of 3 operators) and 15 columns, covering October 2021 through September 2026 in Connecticut only. Its strength is that it covers *every* legal online bet in the state, so it is close to a full census of legal online betting rather than a sample. Its shortcoming is that it is aggregated by operator and month, so it says nothing about individual bettors, their age, income or town, and it misses illegal and offshore betting.
+:::
+
+### Column {width=50%}
+
+::: {.card title="Dataset 2: Google Trends Search Interest in Connecticut"}
+**Source:** [Google Trends, Connecticut (US-CT)](https://trends.google.com/trends/explore?date=all&geo=US-CT&q=Sports%20betting,gambling), with Google's [explanation of how the data is built](https://support.google.com/trends/answer/4365533).
+
+**Created by:** Google.
+
+**Sample:** Google Trends measures how popular a search term was in Connecticut each month, relative to all searches made there. We downloaded monthly values for "Sports betting" and "gambling" from January 2004 to November 2026, which gives 274 rows and 3 columns. Each value is an index from 0 to 100, where 100 is the term's most popular month and 0 means there was too little search volume to measure. Google builds the index from a sample of real searches, so downloading it again on another day can give slightly different numbers. The benefit of this sample is that it reflects what millions of real people looked up, without anyone filling out a survey. The shortcoming is that it only covers Google users, it is relative instead of a count of people, and a search does not mean the person actually placed a bet.
+:::
+
+## Row {height=45%}
+
+### Column {.tabset}
+
+::: {.card title="Step 1: Load Libraries"}
+We load every package once, here, so the rest of the dashboard can use them. `tidyverse` gives us `dplyr`, `readr`, `ggplot2` and `lubridate` for dates, and `plotly` turns our ggplot charts into interactive charts with hover tooltips.
+
+```{r}
+library(tidyverse)
+library(plotly)
+```
+:::
+
+::: {.card title="Step 2: Read the Data"}
+We read every wagering column as text, because the dollar columns contain commas (like `"99,077,332"`) that would otherwise confuse R's guess about the column types. We convert them to numbers ourselves in the next step.
+
+```{r}
+wagering_df <- read_csv("online_sports_wagering.csv", col_types = cols(.default = col_character()))
+trends_df <- read_csv("google_trends_ct.csv")
+```
+:::
+
+::: {.card title="Step 3: Clean the Wagering Data"}
+We need real numbers to do any math, and real dates to put months in order, so we use `parse_number()` to strip the commas and `as.Date()` to turn text like `"2026 Sep 30 12:00:00 AM"` into a date. We then use `floor_date()` to move each date to the first day of its month, because Google Trends labels months by their first day and both datasets must use the same key to join. We keep this operator-level table because Question 3 compares the three operators.
+
+```{r}
+operator_df <- wagering_df |>
+  mutate(
+    month_date = floor_date(as.Date(`Month Ending`, format = "%Y %b %d"), unit = "month"),
+    wagers = parse_number(Wagers),
+    gross_gaming_revenue = parse_number(`Total Gross Gaming Revenue`),
+    promo_credits = parse_number(`Promotional Coupons or Credits Wagered (5)`),
+    state_payment = parse_number(`Payment (7)`),
+    fiscal_year = `Fiscal Year`
+  ) |>
+  select(licensee = Licensee, fiscal_year, month_date, wagers,
+         gross_gaming_revenue, promo_credits, state_payment)
+```
+:::
+
+::: {.card title="Step 4: One Statewide Row per Month"}
+Google Trends has one value per month for the whole state, so the betting data also needs one row per month. We add the three operators together with `group_by()` and `summarize()` to get statewide totals.
+
+```{r}
+monthly_df <- operator_df |>
+  group_by(month_date, fiscal_year) |>
+  summarize(
+    total_wagers = sum(wagers),
+    total_gross_gaming_revenue = sum(gross_gaming_revenue),
+    total_promo_credits = sum(promo_credits),
+    total_state_payment = sum(state_payment),
+    .groups = "drop"
+  )
+```
+:::
+
+::: {.card title="Step 5: Join with Google Trends"}
+We convert the Trends `Time` column to a date and rename the search columns so they have no spaces. We use a left join so that every betting month is kept. Trends months before October 2021 drop out because no legal online betting existed then.
+
+```{r}
+trends_clean_df <- trends_df |>
+  mutate(month_date = as.Date(Time)) |>
+  select(month_date, sports_betting_interest = `Sports betting`, gambling_interest = gambling)
+
+joined_df <- left_join(monthly_df, trends_clean_df, by = join_by(month_date))
+
+joined_df |>
+  summarize(months = n(), missing_trends = sum(is.na(gambling_interest)))
+```
+:::
+
+::: {.card title="Step 6: Label Football Season"}
+Football is the most bet-on sport in the U.S., so we label each month as football season (September to February) or off-season (March to August). This is a **conditional transformation** with `if_else()`. We need it because "football season" wraps across the new year, so we cannot simply filter one range of months. The alternative would be typing a label by hand for all 60 months, which is slow and error-prone. We also pull out the calendar month and year with `lubridate`, which the heatmap in Question 1 needs.
+
+```{r}
+joined_df <- joined_df |>
+  mutate(
+    month_num = month(month_date),
+    month_label = month(month_date, label = TRUE),
+    year = year(month_date),
+    season = if_else(month_num >= 9 | month_num <= 2, "Football season", "Off-season")
+  )
+
+joined_df |>
+  count(season)
+```
+:::
+
+# Q1: Growth and Seasonality
+
+## Row {height=22%}
+
+### Column {width=50%}
+
+::: {.card title="Question 1"}
+**How has the amount of money bet online in Connecticut grown since launch, and is betting higher during football season than in the off-season?** We look at monthly wagers over time, compare full fiscal years, and use a heatmap to compare the same calendar month across years.
+:::
+
+### Column {width=25%}
+
+```{r}
+#| echo: false
+#| content: valuebox
+#| title: "Total wagered, Oct 2021 to Sep 2026"
+list(
+  icon = "cash-stack",
+  color = "primary",
+  value = paste0("$", round(sum(joined_df$total_wagers) / 1e9, 2), "B")
+)
+```
+
+### Column {width=25%}
+
+```{r}
+#| echo: false
+#| content: valuebox
+#| title: "Biggest single month (Nov 2025)"
+biggest_month <- joined_df |>
+  slice_max(total_wagers, n = 1)
+list(
+  icon = "trophy",
+  color = "warning",
+  value = paste0("$", round(biggest_month$total_wagers / 1e6), "M")
+)
+```
+
+## Row {height=78%}
+
+### Column {width=65% .tabset}
+
+```{r}
+#| title: "Monthly Wagers Over Time"
+q1_line <- ggplot(joined_df, aes(x = month_date, y = total_wagers / 1e6)) +
+  geom_line(color = "gray60") +
+  geom_point(aes(
+    color = season,
+    text = paste0(format(month_date, "%B %Y"), "<br>Wagers: $", round(total_wagers / 1e6, 1), " million")
+  ), size = 2) +
+  scale_color_manual(values = c("Football season" = "#d95f02", "Off-season" = "#1b9e77")) +
+  labs(
+    x = "Month",
+    y = "Total wagers (millions of dollars)",
+    color = "Season"
+  ) +
+  theme_minimal()
+
+ggplotly(q1_line, tooltip = "text")
+```
+
+```{r}
+#| title: "Heatmap: Same Month Across Years"
+q1_heat <- ggplot(joined_df, aes(x = month_label, y = factor(year), fill = total_wagers / 1e6)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient(low = "#fff5eb", high = "#a63603") +
+  labs(
+    x = "Calendar month",
+    y = "Year",
+    fill = "Wagers ($M)"
+  ) +
+  theme_minimal()
+
+ggplotly(q1_heat)
+```
+
+```{r}
+#| title: "Growth by Fiscal Year"
+fiscal_year_df <- joined_df |>
+  group_by(fiscal_year) |>
+  summarize(
+    months = n(),
+    total_wagers_billions = round(sum(total_wagers) / 1e9, 2),
+    avg_monthly_wagers_millions = round(mean(total_wagers) / 1e6, 1),
+    state_tax_millions = round(sum(total_state_payment) / 1e6, 1)
+  ) |>
+  arrange(fiscal_year)
+
+knitr::kable(fiscal_year_df)
+```
+
+```{r}
+#| title: "Football Season vs. Off-Season"
+season_df <- joined_df |>
+  group_by(season) |>
+  summarize(
+    months = n(),
+    avg_wagers_millions = round(mean(total_wagers) / 1e6, 1)
+  )
+
+knitr::kable(season_df)
+```
+
+### Column {width=35%}
+
+::: {.card title="What the Charts Show"}
+**Steady growth.** Betting has grown in every full fiscal year (July to June). We used `group_by()`, `summarize()` and `arrange()` on fiscal year so each year is compared over the same 12 months, which is fairer than comparing calendar years when the data starts in October 2021. Average monthly wagers rose from about \$114 million in fiscal 2021/22 to about \$199 million in fiscal 2025/26, and the tax paid to the state grew from about \$16.7 million in fiscal 2022/23 (the first full year) to about \$28.6 million in fiscal 2025/26.
+
+**A clear football-season pattern.** The line chart rises and falls every year, peaking in the fall and winter and dropping in the summer. Football-season months average about \$180 million in wagers, compared with about \$137 million in the off-season. The heatmap makes this easier to see than the line chart: each row is a year, so reading down a column compares the same month across years (growth), and reading across a row shows the seasonal shape inside a year. The summer months (June to August) are among the lightest cells in every year, and September to January are the darkest.
+
+**Why we used dates.** Converting the text `Month Ending` column into a real date (a *novel tool*) is what let us order the months correctly, pull out the calendar month and year for the heatmap, and match the Google Trends months. Without dates, `"2022 Apr"` would sort before `"2022 Jan"` alphabetically, and the charts would be out of order.
+:::
+
+# Q2: Search Interest vs. Betting
+
+## Row {height=22%}
+
+### Column {width=50%}
+
+::: {.card title="Question 2"}
+**Do months with more Google search interest in "gambling" or "sports betting" also have more money wagered?** This page is where the two joined datasets meet: every point is one month with its wagers from the state and its search interest from Google.
+:::
+
+### Column {width=25%}
+
+```{r}
+#| echo: false
+#| content: valuebox
+#| title: "Correlation: wagers vs. 'gambling' searches"
+list(
+  icon = "graph-up-arrow",
+  color = "success",
+  value = round(cor(joined_df$total_wagers, joined_df$gambling_interest), 2)
+)
+```
+
+### Column {width=25%}
+
+```{r}
+#| echo: false
+#| content: valuebox
+#| title: "Correlation: wagers vs. 'sports betting' searches"
+list(
+  icon = "search",
+  color = "secondary",
+  value = round(cor(joined_df$total_wagers, joined_df$sports_betting_interest), 2)
+)
+```
+
+## Row {height=78%}
+
+### Column {width=65% .tabset}
+
+```{r}
+#| title: "Wagers vs. 'Gambling' Search Interest"
+q2_scatter <- ggplot(joined_df, aes(x = gambling_interest, y = total_wagers / 1e6)) +
+  geom_smooth(method = "lm", se = FALSE, color = "gray40", linewidth = 0.8) +
+  geom_point(aes(
+    color = season,
+    text = paste0(format(month_date, "%B %Y"), "<br>Search interest: ", gambling_interest,
+                  "<br>Wagers: $", round(total_wagers / 1e6, 1), " million")
+  ), size = 2.5) +
+  scale_color_manual(values = c("Football season" = "#d95f02", "Off-season" = "#1b9e77")) +
+  labs(
+    x = "Google search interest in 'gambling' (0 to 100)",
+    y = "Total wagers (millions of dollars)",
+    color = "Season"
+  ) +
+  theme_minimal()
+
+ggplotly(q2_scatter, tooltip = "text")
+```
+
+```{r}
+#| title: "Search Interest Over Time"
+search_long_df <- joined_df |>
+  select(month_date, sports_betting_interest, gambling_interest) |>
+  pivot_longer(
+    cols = c(sports_betting_interest, gambling_interest),
+    names_to = "search_term",
+    values_to = "interest"
+  ) |>
+  mutate(search_term = if_else(search_term == "gambling_interest", "gambling", "sports betting"))
+
+q2_lines <- ggplot(search_long_df, aes(x = month_date, y = interest, color = search_term)) +
+  geom_line(linewidth = 0.9) +
+  scale_color_manual(values = c("gambling" = "#7570b3", "sports betting" = "#e7298a")) +
+  labs(
+    x = "Month",
+    y = "Google search interest (0 to 100)",
+    color = "Search term"
+  ) +
+  theme_minimal()
+
+ggplotly(q2_lines)
+```
+
+```{r}
+#| title: "Correlations Without the Launch Months"
+joined_df |>
+  filter(month_date >= as.Date("2022-01-01")) |>
+  summarize(
+    months = n(),
+    cor_gambling = round(cor(total_wagers, gambling_interest), 2),
+    cor_sports_betting = round(cor(total_wagers, sports_betting_interest), 2)
+  ) |>
+  knitr::kable()
+```
+
+### Column {width=35%}
+
+::: {.card title="What the Charts Show"}
+**Over the full period, "gambling" searches track betting better.** The scatter plot shows a moderate positive relationship: months with more searches for "gambling" usually had more money wagered, and most of the high months are football-season months (orange). We measured this with the **correlation coefficient** (a *novel summary statistic*, from `cor()`), which runs from -1 to 1 and measures how closely two variables rise and fall together in a straight line. A value of 0 means no linear relationship and 1 means a perfect one. Across all 60 months, the correlation is about 0.54 for "gambling" but only about 0.24 for "sports betting". The correlation gives us one number to compare the two search terms, which we could not do just by eyeballing two scatter plots.
+
+**The launch spike hides a stronger link.** We used `pivot_longer()` to put both search terms in one column so `ggplot` could draw them as two colored lines on one chart. That chart shows that searches for "sports betting" hit their all-time high (100) in October 2021, the month betting became legal, while wagers that month were the lowest in the data. People were searching to learn about the new law, not because they were betting more. To test this, we used `filter()` to drop the three 2021 launch months and recalculated (third tab). Without them, the correlation for "sports betting" jumps to about 0.70 and the one for "gambling" rises to about 0.63. So once the launch excitement passed, both search terms moved closely with real betting, and "sports betting" became the better match.
+
+**A caution.** Correlation does not show causation. Both search interest and wagers rise during football season, so the season itself may drive both.
+:::
+
+# Q3: Promotions
+
+## Row {height=15%}
+
+::: {.card title="Question 3"}
+**How much do sportsbooks spend on promotional credits (free bets) as a share of all wagers, and has that share risen or fallen since 2021?** Promotional credits are the "bet \$5, get \$200 in bonus bets" offers seen in sportsbook ads. We compute them as a percentage of all wagers so months of different sizes can be compared fairly.
+:::
+
+## Row {height=85%}
+
+### Column {width=65% .tabset}
+
+```{r}
+#| title: "Promo Share of Wagers Over Time"
+promo_df <- joined_df |>
+  mutate(promo_pct = total_promo_credits / total_wagers * 100)
+
+q3_line <- ggplot(promo_df, aes(x = month_date, y = promo_pct)) +
+  geom_col(aes(
+    fill = season,
+    text = paste0(format(month_date, "%B %Y"), "<br>Promo share: ", round(promo_pct, 2), "%")
+  )) +
+  scale_fill_manual(values = c("Football season" = "#d95f02", "Off-season" = "#1b9e77")) +
+  labs(
+    x = "Month",
+    y = "Promotional credits (% of wagers)",
+    fill = "Season"
+  ) +
+  theme_minimal()
+
+ggplotly(q3_line, tooltip = "text")
+```
+
+```{r}
+#| title: "Promo Share by Operator and Fiscal Year"
+operator_promo_df <- operator_df |>
+  group_by(licensee, fiscal_year) |>
+  summarize(promo_pct = sum(promo_credits) / sum(wagers) * 100, .groups = "drop") |>
+  mutate(operator = case_when(
+    str_detect(licensee, "MPI") ~ "DraftKings (MPI)",
+    str_detect(licensee, "Mohegan") ~ "FanDuel (Mohegan)",
+    str_detect(licensee, "Lottery") ~ "CT Lottery"
+  ))
+
+q3_bars <- ggplot(operator_promo_df, aes(x = fiscal_year, y = promo_pct, fill = operator)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c("DraftKings (MPI)" = "#1f78b4", "FanDuel (Mohegan)" = "#33a02c", "CT Lottery" = "#fdbf6f")) +
+  labs(
+    x = "Fiscal year (July to June; 2021/22 and 2026/27 are partial)",
+    y = "Promotional credits (% of wagers)",
+    fill = "Operator"
+  ) +
+  theme_minimal()
+
+ggplotly(q3_bars)
+```
+
+```{r}
+#| title: "Top Promo Months"
+promo_df |>
+  arrange(desc(promo_pct)) |>
+  slice(1:5) |>
+  transmute(
+    month = format(month_date, "%B %Y"),
+    season,
+    promo_millions = round(total_promo_credits / 1e6, 2),
+    promo_pct = round(promo_pct, 2),
+    sports_betting_interest
+  ) |>
+  knitr::kable()
+```
+
+### Column {width=35%}
+
+::: {.card title="What the Charts Show"}
+**Promotions are a small but steady share.** We used `mutate()` to create `promo_pct`, promotional credits divided by wagers. Apart from the launch month, promotions have stayed between about 1.8% and 4.7% of all money bet, and the overall share has not clearly gone up or down since 2022: it was about 2.5% in fiscal 2022/23 and about 2.6% in fiscal 2025/26. Because wagers almost doubled over that time, though, the *dollar* amount of free bets grew a lot even with a flat share. September 2025 alone had about \$9 million in promotional credits.
+
+**Promotions spike at launch and at the start of football season.** We used `arrange()` and `slice()` to list the five highest promo months (third tab). The top month by far was October 2021, the launch month, at about 9% of wagers, when operators were competing to sign up brand-new customers and searches for "sports betting" were at their peak of 100. Every one of the top five months falls in football season, and four of them are launch months or Septembers, when operators push offers to win bettors back for the new season.
+
+**The operators behave differently.** The dodged bar chart compares the three operators within each fiscal year. We used `case_when()` with `str_detect()` to replace the long legal licensee names with the brand names people know, so the legend is readable. FanDuel (Mohegan) gives out promotions at a steady and slowly rising rate of about 3% to 3.6% of its wagers. DraftKings (MPI) usually has the lowest share, around 2% to 2.9%. The CT Lottery sportsbook is the least consistent, jumping to about 4.1% in fiscal 2024/25 before falling back.
+:::
+
+# Conclusion
+
+## Row {height=45%}
+
+### Column {width=33%}
+
+::: {.card title="Takeaway 1: Betting Keeps Growing"}
+Online sports betting in Connecticut has grown every full fiscal year since it launched. Monthly wagers average roughly 75% more in fiscal 2025/26 than in fiscal 2021/22, and Connecticut residents have bet more than \$9.5 billion online in five years. This answers our first big-picture question: legal online betting is not a short-lived fad after launch, but an activity that is still expanding.
+:::
+
+### Column {width=33%}
+
+::: {.card title="Takeaway 2: Football Drives the Calendar"}
+Betting follows the football calendar. Football-season months average about \$180 million in wagers, compared with about \$137 million in the off-season, and the heatmap shows the same summer low and fall peak in every year. Promotions also jump at the start of each season. This means the risks of problem gambling are likely concentrated in the fall and winter, which is when outreach would matter most.
+:::
+
+### Column {width=34%}
+
+::: {.card title="Takeaway 3: Searches Follow Betting Once the Hype Fades"}
+Search interest moves with betting, but it is easily thrown off by news. Over all 60 months, searches for "gambling" match wagers better (correlation about 0.54) than searches for "sports betting" (about 0.24), but that is because of the October 2021 launch, when people searched to learn about the new law. Without the launch months, both terms track betting closely (about 0.63 and 0.70). For our third question, promotions stayed at a roughly flat 2% to 5% of wagers, which means the dollars spent on free bets grew along with betting itself.
+:::
+
+## Row {height=55%}
+
+### Column {width=50%}
+
+::: {.card title="Are We Over- or Underestimating?"}
+Our data most likely **underestimates** how much Connecticut residents bet on sports. The state data only covers the three legal operators, so bets placed with offshore or illegal sites, in-person bets at retail sportsbooks, and bets residents place while visiting other states are all missing. On the other hand, wagers count every dollar placed, including money that was won and then bet again, so total wagers **overestimate** how much new money residents actually spent. The operators' gross gaming revenue (about 8% of wagers) is a better estimate of what bettors actually lost.
+
+Our search interest results are best read as **relative** rather than unbiased. Google Trends only reflects people who search on Google, it is built from a sample, and it changes slightly every time it is downloaded. The correlation between searches and betting could be inflated by the football season, which pushes both up at the same time.
+:::
+
+### Column {width=50%}
+
+::: {.card title="Future Directions"}
+The biggest gap in our analysis is that we do not know *who* is betting. In the future we would like to add data on problem gambling, such as monthly calls to Connecticut's problem gambling helpline, to test whether harm rises along with wagers and football season. We would also like data on bettors' age and income, or at least data by town, to see whether losses fall more heavily on young or low-income residents.
+
+We would also extend the comparison beyond Connecticut by adding states that publish similar monthly data, which would let us compare states with different tax rates or advertising rules. Finally, we could use the total value of sportsbook advertising, or the number of promotional offers, to test more directly whether ads and free bets cause more betting, instead of only showing that they move together.
+:::
+
+# Coding Notes
+
+## Row
+
+::: {.card title="Tools We Used That Were Not Covered in Class"}
+Most of our analysis uses tools from class: `dplyr` verbs (`mutate()`, `filter()`, `summarize()`, `group_by()`, `arrange()`, `slice()`, `select()`, `count()`), `pivot_longer()`, `left_join()`, `ggplot2` and `ggplotly()`. Below are the tools we used that were new to us.
+
+- **`parse_number()`** (readr). *Problem it solves:* the dollar columns are stored as text with commas, such as `"99,077,332"`, and `as.numeric()` turns those into `NA`. `parse_number()` drops the commas and keeps the number. *How we learned it:* from the [readr documentation](https://readr.tidyverse.org/reference/parse_number.html).
+- **`as.Date()` with a `format` string, `floor_date()`, `month()` and `year()`** (base R and lubridate). *Problem it solves:* the betting data marks each month by its last day as text, while Google Trends uses the first day, so we needed real dates to match them, sort them, and pull out the month and year for the heatmap. *How we learned it:* from [R for Data Science, chapter 17 on dates and times](https://r4ds.hadley.nz/datetimes.html) and the [strptime format codes](https://stat.ethz.ch/R-manual/R-devel/library/base/html/strptime.html).
+- **`cor()`** (base R). *Problem it solves:* it gives one number for how strongly wagers and search interest move together, which let us compare the two search terms directly. *How we learned it:* from the [R documentation for cor](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html).
+- **`geom_tile()` heatmap and `geom_smooth(method = "lm")`** (ggplot2). *Problem it solves:* the heatmap shows growth and seasonality at once (years down, months across), which one line chart cannot do clearly, and the straight trend line makes the direction of the scatter plot easy to see. *How we learned it:* from the [ggplot2 reference pages](https://ggplot2.tidyverse.org/reference/geom_tile.html).
+- **`str_detect()` inside `case_when()`** (stringr and dplyr). *Problem it solves:* it matches part of each long legal licensee name, so we could relabel operators with short brand names without typing every name exactly. *How we learned it:* from [R for Data Science, chapter 14 on strings](https://r4ds.hadley.nz/strings.html).
+- **`knitr::kable()`** (knitr). *Problem it solves:* it prints our summary tables as clean HTML tables inside the dashboard cards instead of cut-off console text. *How we learned it:* from the [knitr documentation](https://bookdown.org/yihui/rmarkdown-cookbook/kable.html).
+- **Quarto value boxes** (`content: valuebox`). *Problem it solves:* they highlight the headline numbers at the top of each question page. *How we learned it:* from the [Quarto dashboards guide](https://quarto.org/docs/dashboards/data-display.html#value-boxes).
+:::
+
+# Group Information
+
+## Row {height=20%}
+
+::: {.card title="Our Group"}
+Our group is studying how online sports betting has grown in Connecticut since it was legalized in 2021, and how public interest and sportsbook promotions relate to how much people actually bet. We are in lab section **[LAB SECTION AG-7, Wednesday 11:30 to 12:20 PM]**, and our TA is **Sophia Kam**.
+:::
+
+## Row {height=80%}
+
+### Column {width=33%}
+
+::: {.card title="Ray Lee"}
+**Ray Lee** (The Information School, University of Washington; [RAY UW EMAIL]) is interested in this topic because [ONE SENTENCE ON WHY SPORTS BETTING INTERESTS RAY]. [ONE BIO SENTENCE ABOUT INFORMATICS, DATA OR CAREERS].
+:::
+
+### Column {width=33%}
+
+::: {.card title="Kiefer Wu"}
+**Kiefer Wu** ([AFFILIATION, e.g. The Information School, University of Washington]; [KIEFER UW EMAIL]) is interested in this topic because one of my hobbies is going to the casino and gamble. I wanted to see how it affects people and what made them want to gamble.
+:::
+
+### Column {width=34%}
+
+::: {.card title="Joshua Xi En Chong"}
+**Joshua Xi En Chong** (Student at The Information School, University of Washington; jcxe0315@uw.edu). I am interested in this topic because I see a lot of gambling ads while watching sports and I wanted to see how gambling affected people. I am interested in consulting.
+:::
