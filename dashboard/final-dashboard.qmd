@@ -19,35 +19,30 @@ execute:
 ### Column {width=60%}
 
 ::: {.card title="Project Overview"}
-In May 2018 the U.S. Supreme Court struck down the federal ban on sports betting in [*Murphy v. NCAA*](https://www.supremecourt.gov/opinions/17pdf/16-476_dbfi.pdf), which let each state decide whether to legalize it. Connecticut legalized online sports betting in 2021, and the full statewide launch happened on October 19, 2021, as described in the [Governor's announcement](https://portal.ct.gov/governor/news/press-releases/2021/10-2021/governor-lamont-announces-online-sports-wagering-icasino-opens-tuesday). Since then, betting apps have moved from casino floors onto every resident's phone, and sports broadcasts are full of sportsbook ads and "free bet" offers. Only a few months after launch, [calls to Connecticut's problem gambling helpline had quadrupled](https://www.wshu.org/connecticut-news/2022-01-27/calls-to-connecticut-problem-gambling-help-line-have-quadrupled-since-online-sports-betting-enacted), which shows that this growth has real human costs and not only economic ones.
+In May 2018, the U.S. Supreme Court took down the federal ban on sports betting in [*Murphy v. NCAA*](https://www.supremecourt.gov/opinions/17pdf/16-476_dbfi.pdf), which let each state decide on whether they wanted to legalize sports betting. Connecticut legalized online sports betting in 2021, and the full statewide launch happened on October 19, 2021, as described in the [Governor's announcement](https://portal.ct.gov/governor/news/press-releases/2021/10-2021/governor-lamont-announces-online-sports-wagering-icasino-opens-tuesday). Since then, betting apps have moved from casino floors onto every resident's phone, and sports broadcasts are full of sportsbook ads and "free bet" promotional offers. Only a few months after launch, [calls to Connecticut's problem gambling helpline had quadrupled](https://www.wshu.org/connecticut-news/2022-01-27/calls-to-connecticut-problem-gambling-help-line-have-quadrupled-since-online-sports-betting-enacted), which shows that this growth has real human costs and not only economic ones.
 :::
 
-### Column {width=40%}
-
-::: {.card title="Betting on Connecticut"}
-![](images/banner.svg){fig-alt="Illustration of a football, a phone showing a bet slip, and a rising gold line, with the title Betting on Connecticut."}
-:::
 
 ## Row {height=70%}
 
 ### Column {width=50%}
 
 ::: {.card title="Our Three Big-Picture Questions"}
-Our project is a case study of Connecticut, the state that publishes some of the most detailed monthly sportsbook data in the country. We ask three questions, all about Connecticut from October 2021 to September 2026:
+Our project is a case study of Connecticut, the state that publishes some of the most detailed monthly sportsbook data in the country. We asked these three questions, all about Connecticut from October 2021 to September 2026:
 
 1. **How has the amount of money bet online in Connecticut grown since launch, and is betting higher during football season than in the off-season?**
 2. **Do months with more Google search interest in "gambling" or "sports betting" also have more money wagered?**
 3. **How much do sportsbooks spend on promotional credits (free bets) as a share of all wagers, and has that share risen or fallen since 2021?**
 
-To answer these questions we combine two public datasets. The first is the [Selected Online Sport Wagering Data](https://data.ct.gov/Business/Selected-Online-Sport-Wagering-Data/xf6g-659c) from the Connecticut Department of Consumer Protection, which records every licensed operator's wagers, revenue, promotions and tax payments each month. The second is [Google Trends](https://trends.google.com/trends/explore?date=all&geo=US-CT&q=Sports%20betting,gambling) search interest in Connecticut for "Sports betting" and "gambling". We joined the two datasets on month, which gives us 60 months of matched data.
+To answer these questions we combined two public datasets. The first is the [Selected Online Sport Wagering Data](https://data.ct.gov/Business/Selected-Online-Sport-Wagering-Data/xf6g-659c) from the Connecticut Department of Consumer Protection, which records every licensed operator's wagers, revenue, promotions and tax payments each month. The second is [Google Trends](https://trends.google.com/trends/explore?date=all&geo=US-CT&q=Sports%20betting,gambling) search interest in Connecticut for "Sports betting" and "gambling". We joined the two datasets on month, which gives us 60 months of matched data.
 :::
 
 ### Column {width=50%}
 
 ::: {.card title="Why This Matters and What to Be Careful About"}
-These questions matter because sports betting is now a large and fast-growing industry that the state actively profits from through taxes. If betting keeps climbing year after year, and if operators rely on promotions to pull people in, then lawmakers and public health groups need to know how big the activity is and when it peaks, for example to time problem gambling outreach before football season. Comparing betting with search interest also tests whether cheap, public data like Google Trends could serve as an early warning signal for betting activity.
+These questions matter because sports betting is now a large and fast-growing industry that the state actively profits from through taxes. We all know that gambling causes addiction that ruins people's lives. If betting keeps climbing year after year, with operators actively relying on promotions to pull people in, then lawmakers and public health groups need to know how big the activity is.  Comparing betting with search interest also tests whether public data like Google Trends could serve as an early warning signal for betting activity.
 
-There are important ethical limits to this data. The wagering data only shows *how much* money was bet, not *who* bet it, so we cannot tell whether losses fall mostly on young, low-income or already struggling residents. It also leaves out illegal and offshore sportsbooks, so it undercounts total betting. Google Trends is a relative index built from a sample of searches, so it cannot tell us how many people searched. We are careful not to treat a correlation as proof that searching causes betting, and we avoid drawing conclusions about any state other than Connecticut.
+There are important ethical limits to this data. The wagering data only shows *how much* money was bet, not *who* bet it, so we cannot tell whether losses fall mostly on young, low-income or already struggling residents. It also leaves out illegal and offshore sportsbooks, so it undercalculates the amount of total betting activity. Google Trends is a relative index built from sample searches, so it cannot accurately tell us how many people searched. We are careful not to treat a correlation as proof that searching causes betting, and we avoid drawing conclusions about any state other than Connecticut.
 :::
 
 # Data Context
