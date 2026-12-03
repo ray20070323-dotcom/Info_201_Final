@@ -40,9 +40,9 @@ To answer these questions we combined two public datasets. The first is the [Sel
 ### Column {width=50%}
 
 ::: {.card title="Why This Matters and What to Be Careful About"}
-These questions matter because sports betting is now a large and fast-growing industry that the state actively profits from through taxes. We all know that gambling causes addiction that ruins people's lives. If betting keeps climbing year after year, with operators actively relying on promotions to pull people in, then lawmakers and public health groups need to know how big the activity is. When sport betting peaks, for example to time problem gambling outreach before football season. Comparing betting with search interest also tests whether cheap, public data like Google Trends could serve as an early warning signal for betting activity.
+These questions matter because sports betting is now a large and fast-growing industry that the state actively profits from through taxes. We all know that gambling causes addiction that ruins people's lives. If betting keeps climbing year after year, with operators actively relying on promotions to pull people in, then lawmakers and public health groups need to know how big the activity is.  Comparing betting with search interest also tests whether public data like Google Trends could serve as an early warning signal for betting activity.
 
-There are important ethical limits to this data. The wagering data only shows *how much* money was bet, not *who* bet it, so we cannot tell whether losses fall mostly on young, low-income or already struggling residents. It also leaves out illegal and offshore sportsbooks, so it undercounts total betting. Google Trends is a relative index built from a sample of searches, so it cannot tell us how many people searched. We are careful not to treat a correlation as proof that searching causes betting, and we avoid drawing conclusions about any state other than Connecticut.
+There are important ethical limits to this data. The wagering data only shows *how much* money was bet, not *who* bet it, so we cannot tell whether losses fall mostly on young, low-income or already struggling residents. It also leaves out illegal and offshore sportsbooks, so it undercalculates the amount of total betting activity. Google Trends is a relative index built from sample searches, so it cannot accurately tell us how many people searched. We are careful not to treat a correlation as proof that searching causes betting, and we avoid drawing conclusions about any state other than Connecticut.
 :::
 
 # Data Context
@@ -56,7 +56,7 @@ There are important ethical limits to this data. The wagering data only shows *h
 
 **Created by:** the Connecticut Department of Consumer Protection (DCP), Gaming Division.
 
-**Sample:** Each row is one licensed operator's results for one month. The three operators are MPI Master Wagering License CT (the Mashantucket Pequot Tribe's license, run with DraftKings), Mohegan Digital (the Mohegan Tribe's license, run with FanDuel) and CT Lottery Corp (the state lottery's sportsbook). The numbers are not a survey: every operator is legally required to report its wagers, payouts, promotional credits and revenue to the DCP each month, because the state taxes that revenue. The dataset has 180 rows (60 months for each of 3 operators) and 15 columns, covering October 2021 through September 2026 in Connecticut only. Its strength is that it covers *every* legal online bet in the state, so it is close to a full census of legal online betting rather than a sample. Its shortcoming is that it is aggregated by operator and month, so it says nothing about individual bettors, their age, income or town, and it misses illegal and offshore betting.
+**Sample:** Each row represents one licensed operator's results for one month. The three operators are MPI Master Wagering License CT (the Mashantucket Pequot Tribe's license, run with DraftKings), Mohegan Digital (the Mohegan Tribe's license, run with FanDuel) and CT Lottery Corp (the state lottery's sportsbook). These numbers are not from a survey. Every operator is legally required to report its wagers, payouts, promotional credits and revenue to the DCP each month, because the state taxes that revenue. The dataset has 180 rows (60 months for each of 3 operators) and 15 columns, covering October 2021 through September 2026 in Connecticut only. Its strength is that it covers *every* legal online bet in the state, so it is close to a full census of legal online betting rather than a sample. Its shortcoming is that it is aggregated by operator and month, so it says nothing about individual bettors, their age, income or town, and it misses illegal and offshore betting.
 :::
 
 ### Column {width=50%}
@@ -74,7 +74,7 @@ There are important ethical limits to this data. The wagering data only shows *h
 ### Column {.tabset}
 
 ::: {.card title="Step 1: Load Libraries"}
-We load every package once, here, so the rest of the dashboard can use them. `tidyverse` gives us `dplyr`, `readr`, `ggplot2` and `lubridate` for dates, and `plotly` turns our ggplot charts into interactive charts with hover tooltips.
+We load every package once, here, so the rest of the dashboard can use them. `tidyverse` gives us `dplyr`, `readr`, `ggplot2` and `lubridate` for dates, and `plotly` turns our ggplot charts into interactive charts with hover tool functions.
 
 ```{r}
 library(tidyverse)
@@ -92,7 +92,7 @@ trends_df <- read_csv("google_trends_ct.csv")
 :::
 
 ::: {.card title="Step 3: Clean the Wagering Data"}
-We need real numbers to do any math, and real dates to put months in order, so we use `parse_number()` to strip the commas and `as.Date()` to turn text like `"2026 Sep 30 12:00:00 AM"` into a date. We then use `floor_date()` to move each date to the first day of its month, because Google Trends labels months by their first day and both datasets must use the same key to join. We keep this operator-level table because Question 3 compares the three operators.
+We need real numbers to do any math, and real dates to put months in order, so we use `parse_number()` to strip the commas and `as.Date()` to turn text like `"2026 Sep 30 12:00:00 AM"` into a date. We then use `floor_date()` to move each date to the first day of its month, because Google Trends labels months by their first day and both datasets must use the same key to join. This ensures that the date formatting stays consistent. We keep this operator-level table because Question 3 compares the three operators.
 
 ```{r}
 operator_df <- wagering_df |>
@@ -141,7 +141,7 @@ joined_df |>
 :::
 
 ::: {.card title="Step 6: Label Football Season"}
-Football is the most bet-on sport in the U.S., so we label each month as football season (September to February) or off-season (March to August). This is a **conditional transformation** with `if_else()`. We need it because "football season" wraps across the new year, so we cannot simply filter one range of months. The alternative would be typing a label by hand for all 60 months, which is slow and error-prone. We also pull out the calendar month and year with `lubridate`, which the heatmap in Question 1 needs.
+Football(NFL) is the most bet-on sport in the U.S., so we label each month as football season (September to February) or off-season (March to August). This is a **conditional transformation** with `if_else()`. We need it because "football season" wraps across the new year, so we cannot simply filter one range of months. The alternative would be typing a label by hand for all 60 months, which is slow, unproductive and error-prone. We also pulled out the calendar month and year with `lubridate`, which the heatmap in Question 1 needs.
 
 ```{r}
 joined_df <- joined_df |>
@@ -527,13 +527,13 @@ Our group is studying how online sports betting has grown in Connecticut since i
 ### Column {width=33%}
 
 ::: {.card title="Ray Lee"}
-**Ray Lee** (The Information School, University of Washington; [RAY UW EMAIL]) is interested in this topic because [ONE SENTENCE ON WHY SPORTS BETTING INTERESTS RAY]. [ONE BIO SENTENCE ABOUT INFORMATICS, DATA OR CAREERS].
+**Ray Lee** (The Information School, University of Washington; plee32@uw.edu) is interested in this topic because [ONE SENTENCE ON WHY SPORTS BETTING INTERESTS RAY]. [ONE BIO SENTENCE ABOUT INFORMATICS, DATA OR CAREERS].
 :::
 
 ### Column {width=33%}
 
 ::: {.card title="Kiefer Wu"}
-**Kiefer Wu** ([AFFILIATION, e.g. The Information School, University of Washington]; [KIEFER UW EMAIL]) is interested in this topic because one of my hobbies is going to the casino and gamble. I wanted to see how it affects people and what made them want to gamble.
+**Kiefer Wu** ([AFFILIATION, e.g. The Information School, University of Washington]; [kieferwu@uw.edu]) is interested in this topic because one of my hobbies is going to the casino and gamble. I wanted to see how it affects people and what made them want to gamble.
 :::
 
 ### Column {width=34%}
@@ -541,4 +541,3 @@ Our group is studying how online sports betting has grown in Connecticut since i
 ::: {.card title="Joshua Xi En Chong"}
 **Joshua Xi En Chong** (Student at The Information School, University of Washington; jcxe0315@uw.edu). I am interested in this topic because I see a lot of gambling ads while watching sports and I wanted to see how gambling affected people. I am interested in consulting.
 :::
-
