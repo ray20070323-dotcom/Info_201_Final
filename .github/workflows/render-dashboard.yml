@@ -1,0 +1,57 @@
+# Re-renders dashboard/final-dashboard.html whenever the dashboard source or data changes,
+# so edits made on GitHub show up on the GitHub Pages site without anyone opening RStudio.
+name: Render dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**.qmd"
+      - "dashboard/**.csv"
+      - "dashboard/images/**"
+      - ".github/workflows/render-dashboard.yml"
+  pull_request:
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/render-dashboard.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::tidyverse
+            any::plotly
+            any::knitr
+            any::rmarkdown
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render the dashboard
+        run: quarto render dashboard/final-dashboard.qmd
+
+      # Only on main: save the new .html back to the repo so GitHub Pages serves it.
+      - name: Commit the rendered HTML
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard/final-dashboard.html
+          if git diff --cached --quiet; then
+            echo "No changes to the rendered dashboard."
+          else
+            git commit -m "Re-render dashboard HTML"
+            git push
+          fi
