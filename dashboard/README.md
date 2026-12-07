@@ -10,7 +10,7 @@ This Quarto dashboard explores online sports wagering in Connecticut from Octobe
 - `final-dashboard.html`: the rendered, self-contained dashboard
 - `online_sports_wagering.csv`: [Selected Online Sport Wagering Data](https://data.ct.gov/Business/Selected-Online-Sport-Wagering-Data/xf6g-659c), Connecticut Department of Consumer Protection
 - `google_trends_ct.csv`: [Google Trends](https://trends.google.com/trends/explore?date=all&geo=US-CT&q=Sports%20betting,gambling) search interest in Connecticut for "Sports betting" and "gambling"
-- `images/banner.svg`: the banner image on the Introduction page
+- `images/ct-betting-hero.png`: the Introduction page graphic, made from the wagering data
 
 ## Rendering
 
