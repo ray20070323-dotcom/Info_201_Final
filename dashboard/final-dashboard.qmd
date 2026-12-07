@@ -25,7 +25,7 @@ In May 2018, the U.S. Supreme Court took down the federal ban on sports betting 
 ### Column {width=40%}
 
 ::: {.card title="Betting on Connecticut"}
-![](images/banner.svg){fig-alt="Illustration of a football, a phone showing a bet slip, and a rising gold line, with the title Betting on Connecticut."}
+![](images/ct-betting-hero.png){fig-alt="Line chart of monthly online sports wagers in Connecticut from October 2021 to September 2026, rising from about $54 million at launch to a peak of $263 million in November 2025, with football-season months in orange. Side panel: $9.5 billion wagered in five years, a 75% rise in average monthly wagers, and 3 operators."}
 :::
 
 ## Row {height=70%}
