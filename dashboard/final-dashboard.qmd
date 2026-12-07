@@ -523,8 +523,8 @@ Most of our analysis uses tools we practiced in class: the `dplyr` verbs `mutate
 
 ### Column {width=25%}
 
-::: {.card title="Dates: as.Date(), floor_date(), month(), year()"}
-**What it solves:** the betting data marks each month by its last day as text, while Google Trends uses the first day. Real dates let us match the two datasets, sort the months correctly, and pull out the month and year for the heatmap.
+::: {.card title="Dates (base R, lubridate)"}
+**What it solves:** `as.Date()`, `floor_date()`, `month()` and `year()` fix a mismatch: the betting data marks each month by its last day as text, while Google Trends uses the first day. Real dates let us match the two datasets, sort the months correctly, and pull out the month and year for the heatmap.
 
 **How we learned it:** from [R for Data Science, chapter 17](https://r4ds.hadley.nz/datetimes.html) and the [strptime format codes](https://stat.ethz.ch/R-manual/R-devel/library/base/html/strptime.html).
 :::
