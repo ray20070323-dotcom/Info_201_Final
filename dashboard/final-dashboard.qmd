@@ -505,18 +505,70 @@ We would also extend the comparison beyond Connecticut by adding states that pub
 
 # Coding Notes
 
-## Row
+## Row {height=22%}
 
-::: {.card title="Tools We Used That Were Not Covered in Class"}
-Most of our analysis uses tools from class: `dplyr` verbs (`mutate()`, `filter()`, `summarize()`, `group_by()`, `arrange()`, `slice()`, `select()`, `count()`), `pivot_longer()`, `left_join()`, `ggplot2` and `ggplotly()`. Below are the tools we used that were new to us.
+::: {.card title="Tools From Class"}
+Most of our analysis uses tools we practiced in class: the `dplyr` verbs `mutate()`, `filter()`, `summarize()`, `group_by()`, `arrange()`, `slice()`, `select()` and `count()`, plus `pivot_longer()`, `left_join()`, `ggplot2` and `ggplotly()`. The cards below list each tool we used that was **not** covered in class, what problem it solved for us, and how we learned it.
+:::
 
-- **`parse_number()`** (readr). *Problem it solves:* the dollar columns are stored as text with commas, such as `"99,077,332"`, and `as.numeric()` turns those into `NA`. `parse_number()` drops the commas and keeps the number. *How we learned it:* from the [readr documentation](https://readr.tidyverse.org/reference/parse_number.html).
-- **`as.Date()` with a `format` string, `floor_date()`, `month()` and `year()`** (base R and lubridate). *Problem it solves:* the betting data marks each month by its last day as text, while Google Trends uses the first day, so we needed real dates to match them, sort them, and pull out the month and year for the heatmap. *How we learned it:* from [R for Data Science, chapter 17 on dates and times](https://r4ds.hadley.nz/datetimes.html) and the [strptime format codes](https://stat.ethz.ch/R-manual/R-devel/library/base/html/strptime.html).
-- **`cor()`** (base R). *Problem it solves:* it gives one number for how strongly wagers and search interest move together, which let us compare the two search terms directly. *How we learned it:* from the [R documentation for cor](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html).
-- **`geom_tile()` heatmap and `geom_smooth(method = "lm")`** (ggplot2). *Problem it solves:* the heatmap shows growth and seasonality at once (years down, months across), which one line chart cannot do clearly, and the straight trend line makes the direction of the scatter plot easy to see. *How we learned it:* from the [ggplot2 reference pages](https://ggplot2.tidyverse.org/reference/geom_tile.html).
-- **`str_detect()` inside `case_when()`** (stringr and dplyr). *Problem it solves:* it matches part of each long legal licensee name, so we could relabel operators with short brand names without typing every name exactly. *How we learned it:* from [R for Data Science, chapter 14 on strings](https://r4ds.hadley.nz/strings.html).
-- **`knitr::kable()`** (knitr). *Problem it solves:* it prints our summary tables as clean HTML tables inside the dashboard cards instead of cut-off console text. *How we learned it:* from the [knitr documentation](https://bookdown.org/yihui/rmarkdown-cookbook/kable.html).
-- **Quarto value boxes** (`content: valuebox`). *Problem it solves:* they highlight the headline numbers at the top of each question page. *How we learned it:* from the [Quarto dashboards guide](https://quarto.org/docs/dashboards/data-display.html#value-boxes).
+## Row {height=39%}
+
+### Column {width=25%}
+
+::: {.card title="parse_number() (readr)"}
+**What it solves:** the dollar columns are stored as text with commas, such as `"99,077,332"`, and `as.numeric()` turns those into `NA`. `parse_number()` drops the commas and keeps the number.
+
+**How we learned it:** from the [readr documentation](https://readr.tidyverse.org/reference/parse_number.html).
+:::
+
+### Column {width=25%}
+
+::: {.card title="Dates: as.Date(), floor_date(), month(), year()"}
+**What it solves:** the betting data marks each month by its last day as text, while Google Trends uses the first day. Real dates let us match the two datasets, sort the months correctly, and pull out the month and year for the heatmap.
+
+**How we learned it:** from [R for Data Science, chapter 17](https://r4ds.hadley.nz/datetimes.html) and the [strptime format codes](https://stat.ethz.ch/R-manual/R-devel/library/base/html/strptime.html).
+:::
+
+### Column {width=25%}
+
+::: {.card title="cor() (base R)"}
+**What it solves:** it gives one number for how strongly wagers and search interest move together, so we could compare the two search terms directly instead of eyeballing two scatter plots.
+
+**How we learned it:** from the [R documentation for cor](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/cor.html).
+:::
+
+### Column {width=25%}
+
+::: {.card title="geom_tile() and geom_smooth() (ggplot2)"}
+**What it solves:** the heatmap shows growth and seasonality at once (years down, months across), which one line chart cannot do clearly. The straight trend line makes the direction of the scatter plot easy to see.
+
+**How we learned it:** from the [ggplot2 reference pages](https://ggplot2.tidyverse.org/reference/geom_tile.html).
+:::
+
+## Row {height=39%}
+
+### Column {width=34%}
+
+::: {.card title="str_detect() inside case_when() (stringr, dplyr)"}
+**What it solves:** it matches part of each long legal licensee name, so we could relabel the operators with short brand names without typing every full name exactly.
+
+**How we learned it:** from [R for Data Science, chapter 14](https://r4ds.hadley.nz/strings.html).
+:::
+
+### Column {width=33%}
+
+::: {.card title="knitr::kable() (knitr)"}
+**What it solves:** it prints our summary tables as clean HTML tables inside the dashboard cards instead of cut-off console text.
+
+**How we learned it:** from the [R Markdown Cookbook](https://bookdown.org/yihui/rmarkdown-cookbook/kable.html).
+:::
+
+### Column {width=33%}
+
+::: {.card title="Quarto value boxes"}
+**What it solves:** `content: valuebox` highlights the headline numbers, such as total wagers and the correlations, at the top of each question page.
+
+**How we learned it:** from the [Quarto dashboards guide](https://quarto.org/docs/dashboards/data-display.html#value-boxes).
 :::
 
 # Group Information
@@ -524,7 +576,7 @@ Most of our analysis uses tools from class: `dplyr` verbs (`mutate()`, `filter()
 ## Row {height=20%}
 
 ::: {.card title="Our Group"}
-Our group is studying how online sports betting has grown in Connecticut since it was legalized in 2021, and how public interest and sportsbook promotions relate to how much people actually bet. We are in lab section **[LAB SECTION AG-7, Wednesday 11:30 to 12:20 PM]**, and our TA is **Sophia Kam**.
+Our group is studying how online sports betting has grown in Connecticut since it was legalized in 2021, and how public interest and sportsbook promotions relate to how much people actually bet. We are in lab section **AG-7 (Wednesday, 11:30 AM to 12:20 PM)**, and our TA is **Sophia Kam**.
 :::
 
 ## Row {height=80%}
