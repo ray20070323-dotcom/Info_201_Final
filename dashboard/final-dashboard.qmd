@@ -14,21 +14,21 @@ execute:
 
 # Introduction
 
-## Row {height=30%}
+## Row {height=40%}
 
-### Column {width=60%}
+### Column {width=45%}
 
 ::: {.card title="Project Overview"}
 In May 2018, the U.S. Supreme Court took down the federal ban on sports betting in [*Murphy v. NCAA*](https://www.supremecourt.gov/opinions/17pdf/16-476_dbfi.pdf), which let each state decide on whether they wanted to legalize sports betting. Connecticut legalized online sports betting in 2021, and the full statewide launch happened on October 19, 2021, as described in the [Governor's announcement](https://portal.ct.gov/governor/news/press-releases/2021/10-2021/governor-lamont-announces-online-sports-wagering-icasino-opens-tuesday). Since then, betting apps have moved from casino floors onto every resident's phone, and sports broadcasts are full of sportsbook ads and "free bet" promotional offers. Only a few months after launch, [calls to Connecticut's problem gambling helpline had quadrupled](https://www.wshu.org/connecticut-news/2022-01-27/calls-to-connecticut-problem-gambling-help-line-have-quadrupled-since-online-sports-betting-enacted), which shows that this growth has real human costs and not only economic ones.
 :::
 
-### Column {width=40%}
+### Column {width=55%}
 
 ::: {.card title="Betting on Connecticut"}
 ![](images/ct-betting-hero.png){fig-alt="Line chart of monthly online sports wagers in Connecticut from October 2021 to September 2026, rising from about $54 million at launch to a peak of $263 million in November 2025, with football-season months in orange. Side panel: $9.5 billion wagered in five years, a 75% rise in average monthly wagers, and 3 operators."}
 :::
 
-## Row {height=70%}
+## Row {height=60%}
 
 ### Column {width=50%}
 
