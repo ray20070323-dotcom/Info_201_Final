@@ -22,6 +22,11 @@ execute:
 In May 2018, the U.S. Supreme Court took down the federal ban on sports betting in [*Murphy v. NCAA*](https://www.supremecourt.gov/opinions/17pdf/16-476_dbfi.pdf), which let each state decide on whether they wanted to legalize sports betting. Connecticut legalized online sports betting in 2021, and the full statewide launch happened on October 19, 2021, as described in the [Governor's announcement](https://portal.ct.gov/governor/news/press-releases/2021/10-2021/governor-lamont-announces-online-sports-wagering-icasino-opens-tuesday). Since then, betting apps have moved from casino floors onto every resident's phone, and sports broadcasts are full of sportsbook ads and "free bet" promotional offers. Only a few months after launch, [calls to Connecticut's problem gambling helpline had quadrupled](https://www.wshu.org/connecticut-news/2022-01-27/calls-to-connecticut-problem-gambling-help-line-have-quadrupled-since-online-sports-betting-enacted), which shows that this growth has real human costs and not only economic ones.
 :::
 
+### Column {width=40%}
+
+::: {.card title="Betting on Connecticut"}
+![](images/banner.svg){fig-alt="Illustration of a football, a phone showing a bet slip, and a rising gold line, with the title Betting on Connecticut."}
+:::
 
 ## Row {height=70%}
 
