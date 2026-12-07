@@ -527,13 +527,13 @@ Our group is studying how online sports betting has grown in Connecticut since i
 ### Column {width=33%}
 
 ::: {.card title="Ray Lee"}
-**Ray Lee** (The Information School, University of Washington; [RAY UW EMAIL]) is interested in this topic because [ONE SENTENCE ON WHY SPORTS BETTING INTERESTS RAY]. [ONE BIO SENTENCE ABOUT INFORMATICS, DATA OR CAREERS].
+**Ray Lee** (Student at The Information School, University of Washington; plee32@uw.edu) I am interested in this topic because as a college student, I observe the trend of sports betting or prediction market betting rising around my classmates. I want to understand how and when this trend started epesically in sports wagering. I am interested in project management.
 :::
 
 ### Column {width=33%}
 
 ::: {.card title="Kiefer Wu"}
-**Kiefer Wu** ([AFFILIATION, e.g. The Information School, University of Washington]; [KIEFER UW EMAIL]) is interested in this topic because one of my hobbies is going to the casino and gamble. I wanted to see how it affects people and what made them want to gamble.
+**Kiefer Wu** (Student at The Information School, University of Washington; kieferwu@uw.edu) is interested in this topic because one of my hobbies is going to the casino and gamble. I wanted to see how it affects people and what made them want to gamble.
 :::
 
 ### Column {width=34%}
